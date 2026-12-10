@@ -6,8 +6,8 @@ on:
       - main
     paths:
       - "terraform/workloads/nonprod/**"
-      - "terraform/modules/**"
-      - ".github/workflows/nonprod-workloads-apply.yml"
+      - "terraform/modules/domain/**"
+      - "terraform/modules/workload/**"
 
   workflow_dispatch:
 

@@ -4,7 +4,8 @@ on:
   pull_request:
     paths:
       - "terraform/workloads/nonprod/**"
-      - "terraform/modules/**"
+      - "terraform/modules/domain/**"
+      - "terraform/modules/workload/**"
       - ".github/workflows/nonprod-workloads-plan.yml"
 
 # Coordinate PR plans with main-branch applies using the same remote state.
