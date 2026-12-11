@@ -68,12 +68,12 @@ module "ai_inference" {
 
   model_deployments = {
     onboarding-model = {
-      model_name    = "gpt-4o-mini"
-      model_version = "2024-07-18"
-      sku_name      = "Standard"
-      capacity      = 10
-    }
+    model_name    = "gpt-5.4-mini"
+    model_version = "2026-03-17"
+    sku_name      = "DataZoneStandard"
+    capacity      = 10
   }
+}
 
   inference_principals = {
     developer-group = var.developer_group_object_id

@@ -15,6 +15,10 @@ resource "azurerm_cognitive_account" "this" {
   # Require Microsoft Entra ID authentication.
   local_auth_enabled = false
 
+  outbound_network_access_restricted = true
+
+  identity { type = "SystemAssigned" }
+
   # Disable public network access by default.
   public_network_access_enabled = var.public_network_access_enabled
 

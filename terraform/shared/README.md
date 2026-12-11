@@ -219,83 +219,67 @@ application-level budgets, usage monitoring, and cost-aware routing.
 
 ## Deployment Workflow
 
-The following workflow applies after the root module implementation
-and authentication configuration are complete.
+Shared services infrastructure is deployed exclusively through
+GitHub Actions during normal operations.
 
-### Initialize
+### Pull Request Validation
 
-```bash
-terraform init
-```
+The shared-plan.yml workflow performs:
 
-### Format and Validate
+- Terraform formatting checks.
+- Provider initialization without backend access.
+- Terraform configuration validation.
 
-```bash
-terraform fmt -check -recursive
+Pull request validation does not require Azure credentials.
 
-terraform validate
-```
+### Infrastructure Deployment
 
-### Plan
+The shared-apply.yml workflow is manually triggered from main.
 
-```bash
-terraform plan -out=tfplan
-```
+The deployment process includes:
 
-### Review
+1. Authenticate using the dedicated OIDC plan identity.
+2. Initialize the remote Terraform backend.
+3. Generate a saved Terraform execution plan.
+4. Publish a sanitized resource change summary.
+5. Reject plans containing destructive changes.
+6. Encrypt the saved plan using AES-256-GCM.
+7. Upload the encrypted execution plan.
+8. Require approval through the shared-services environment.
+9. Authenticate using the dedicated OIDC deployment identity.
+10. Decrypt and apply the saved execution plan.
+11. Verify Azure OpenAI account and model deployment status.
 
-```bash
-terraform show tfplan
-```
+Local Terraform apply operations are prohibited during normal
+platform operations.
 
-Review the execution plan for:
+Full execution plans and sensitive Terraform logs must not be
+published to the public repository.
 
-- Unexpected resource creation.
-- Resource replacement or destruction.
-- Incorrect subscription targeting.
-- Excessive permissions.
-- Network security configuration.
-- Model deployment capacity and cost implications.
+The sanitized plan summary provides limited review visibility.
+A restricted full-plan review mechanism remains a production
+hardening requirement.
 
-### Apply
+## POC Security Exceptions
 
-```bash
-terraform apply tfplan
-```
+The following exceptions are limited to the initial AI
+proof-of-concept environment.
 
-Apply operations must occur only after the execution plan has
-been reviewed and approved.
+| ID | Checkov Control | Exception | Compensating Controls | Remediation |
+|----|-----------------|-----------|-----------------------|-------------|
+| SEC-001 | CKV_AZURE_134 | Restricted public endpoint | IP allowlist, default-deny ACLs, Entra ID and RBAC | Private connectivity |
+| SEC-002 | CKV_AZURE_247 | No outbound FQDN allowlist | Outbound restrictions enabled; synthetic data only | Verify runtime enforcement and required destinations |
+| SEC-003 | CKV2_AZURE_22 | Microsoft-managed encryption keys | Default service encryption at rest; synthetic data only | Customer-managed key assessment |
 
-Saved Terraform plans must not be committed to version control.
+These exceptions require explicit acceptance by the platform owner
+before deployment.
 
-## Implementation Roadmap
+Owner: Platform Engineering.
 
-- [x] AI architecture fundamentals.
-- [x] Azure environment discovery.
-- [x] Reusable AI inference module implementation.
-- [x] Standalone module validation.
-- [ ] Shared services root module implementation.
-- [ ] Remote state initialization.
-- [ ] Terraform plan review.
-- [ ] Azure OpenAI provisioning.
-- [ ] Entra-authenticated inference testing.
-- [ ] Reusable Python model client.
-- [ ] Structured model output.
-- [ ] Agent tool execution.
-- [ ] Human confirmation workflow.
-- [ ] AI gateway integration.
-- [ ] Private networking.
-- [ ] Centralized observability.
-- [ ] LLMOps and model evaluations.
-- [ ] RAG and MCP integration.
+Review deadline: Before production onboarding or processing
+confidential information, whichever occurs first.
 
-## Current Status
+These findings must not be silently suppressed or treated as
+permanent production security standards.
 
-Phase 8 - Enterprise AI Platform Engineering.
-
-The reusable AI inference module has passed Terraform validation.
-
-The shared services root module is under development.
-
-No Azure AI inference infrastructure has been provisioned or
-runtime-tested as part of this implementation yet.
+Automated security scanning in CI/CD remains outstanding.
