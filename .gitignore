@@ -57,3 +57,7 @@ __pycache__/
 
 # Python packaging metadata
 *.egg-info/
+# Terraform execution plans
+*.tfplan
+*.tfplan.*
+tfplan

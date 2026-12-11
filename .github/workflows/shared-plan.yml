@@ -1,0 +1,50 @@
+name: Shared Services - PR Validation
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "terraform/shared/**"
+      - "terraform/modules/ai-inference/**"
+      - ".github/workflows/shared-plan.yml"
+      - ".github/workflows/shared-apply.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shared-validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate Shared Infrastructure
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: terraform/shared
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.15.5"
+
+      - name: Terraform Format - Shared Root
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Format - AI Module
+        run: terraform fmt -check -recursive ../modules/ai-inference
+
+      - name: Terraform Init
+        run: terraform init -backend=false -input=false -lockfile=readonly
+
+      - name: Terraform Validate
+        run: terraform validate
